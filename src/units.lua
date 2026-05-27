@@ -1,8 +1,8 @@
 stuckTimeout = 5 * 60 -- 5 seconds
 
 function initUnits()
-	for i = 1, 10 do
-		for j = 7, 9 do
+	for i = 5, 15 do
+		for j = 2, 6 do
 			local newUnit = { 
 				pos = { x = 2 + i, y = j},
 				moveSpeed = 10,
@@ -65,8 +65,7 @@ function drawUnits()
 	for u in all(units) do
 		local sprite = 3
 		if (u.selected) sprite = 4
-		spr(sprite, u.pos.x * 16, u.pos.y * 16)
-		-- if (#u.path == 0) pset(u.pos.x * 16, u.pos.y * 16, 7) -- idle indicator
+		spr(sprite, u.pos.x * tileSize, u.pos.y * tileSize)
 	end
 end
 
@@ -83,7 +82,7 @@ function push(to, from, depth)
 	local left = v2make(-forward.y, forward.x)
 	local right = v2make(forward.y, -forward.x)
 	-- try directions in order: left, right, then forward
-	local directions = { left, right, forward }
+	local directions = { forward, left, right }
 	local validPushDirection = false
 	local pushVector = {}
 	local pushDestination = {}

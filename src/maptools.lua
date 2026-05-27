@@ -1,6 +1,6 @@
-mapWidth = 30
-mapHeight = 14
-tileSize = 16
+mapWidth = 40
+mapHeight = 20
+tileSize = 12
 fieldContents = {} -- 2d array, stores what unit is on every map tile
 
 function initMap()

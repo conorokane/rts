@@ -8,6 +8,7 @@ flags = { passable = 0 }
 
 units = {}
 selectedUnits = {}
+pathAssignQueue = {}
 frame = 0
 cpuLoad = "0"
 
@@ -45,7 +46,7 @@ function _update()
 			-- select units
 			for col = selection.pos.x, selection.pos.x + selection.w - 1 do
 				for row = selection.pos.y, selection.pos.y + selection.h - 1 do
-					if inBounds(row, col) then
+					if inBounds(col, row) then
 						if fieldContents[col][row] != nil then
 							add(selectedUnits, fieldContents[col][row])
 							fieldContents[col][row].selected = true
@@ -65,12 +66,23 @@ function _update()
 		rightClick = true
 	else
 		if rightClick then
-			-- right click was just released, path all selected units
+			-- right click was just released, enqueue path assignments for selected units
+			local dest = pixelToMap(rallypoint)
+			-- reset queue then enqueue
+			pathAssignQueue = {}
 			for u in all(selectedUnits) do
-				setPath(u, pathToDestination(u.pos, pixelToMap(rallypoint)), true)				
+				add(pathAssignQueue, { u = u, dest = dest })
 			end
 		end
 		rightClick = false
+	end
+
+	-- process one path assignment per frame to spread cost
+	if #pathAssignQueue > 0 then
+		local item = table.remove(pathAssignQueue, 1)
+		if item and item.u then
+			setPath(item.u, pathToDestination(item.u.pos, item.dest), true)
+		end
 	end
 
 	updateUnits()
