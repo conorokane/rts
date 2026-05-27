@@ -1,5 +1,6 @@
 mapWidth = 30
 mapHeight = 14
+tileSize = 16
 fieldContents = {} -- 2d array, stores what unit is on every map tile
 
 function initMap()
@@ -12,19 +13,19 @@ function initMap()
 end
 
 function snapToGridV2(vector2)
-	return v2make(vector2.x - vector2.x % 16, vector2.y - vector2.y % 16)
+	return v2make(vector2.x - vector2.x % tileSize, vector2.y - vector2.y % tileSize)
 end
 
 function snapToGrid(value)
-	return value - (value % 16)
+	return value - (value % tileSize)
 end
 
 function pixelToMap(pixelPos)
-	return v2make(pixelPos.x \ 16, pixelPos.y \ 16)
+	return v2make(pixelPos.x \ tileSize, pixelPos.y \ tileSize)
 end
 
 function mapToPixel(mapPos)
-	return v2scale(mapPos, 16)
+	return v2scale(mapPos, tileSize)
 end
 
 function isPassable(x, y)
@@ -36,14 +37,6 @@ function inBounds(x, y)
 	return x >= 0 and x < mapWidth and y >= 0 and y < mapHeight
 end
 
--- returns true if the tile has no units in it
-function tileIsEmpty(pos)
-	empty = true
-	for u in all(units) do
-		if u.pos.x == pos.x and u.pos.y == pos.y then
-			empty = false
-			break
-		end
-	end
-	return empty
+function tileIsEmpty(x, y)
+	return fieldContents[x][y] == nil
 end

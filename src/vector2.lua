@@ -27,6 +27,10 @@ function v2squarelength(v)
 	return v.x * v.x + v.y * v.y
 end
 
+function v2equals(v1, v2)
+	return (v1.x == v2.x) and (v1.y == v2.y)
+end
+
 function v2dot(v1, v2)
 	return (v1.x * v2.x + v1.y * v2.y)
 end

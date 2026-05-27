@@ -28,34 +28,46 @@ function _update()
 	if mouseInput.b == 0x1 then -- left click
 		if not leftClick then
 			-- first frame of click
-			leftClickStart = v2copy(selection.pos)
+			leftClickStart = pixelToMap(mouseInput.pos)
 		end
 		leftClick = true
-		local offsetX = 0
-		local offsetY = 0
-		if (mouseInput.pos.x > leftClickStart.x) offsetX = 16
-		if (mouseInput.pos.y > leftClickStart.y) offsetY = 16
-		selection.w = snapToGrid(mouseInput.pos.x + offsetX - leftClickStart.x)
-		selection.h = snapToGrid(mouseInput.pos.y + offsetY - leftClickStart.y)
+		local currentTile = pixelToMap(mouseInput.pos)
+		selection.pos = v2make(min(leftClickStart.x, currentTile.x), min(leftClickStart.y, currentTile.y))
+		selection.w = max(leftClickStart.x, currentTile.x) - min(leftClickStart.x, currentTile.x) + 1
+		selection.h = max(leftClickStart.y, currentTile.y) - min(leftClickStart.y, currentTile.y) + 1
 	else
+		if leftClick then -- just released left click
+			-- deselect all
+			selectedUnits = {}
+			for u in all(units) do
+				u.selected = false
+			end
+			-- select units
+			for col = selection.pos.x, selection.pos.x + selection.w - 1 do
+				for row = selection.pos.y, selection.pos.y + selection.h - 1 do
+					if inBounds(row, col) then
+						if fieldContents[col][row] != nil then
+							add(selectedUnits, fieldContents[col][row])
+							fieldContents[col][row].selected = true
+						end
+					end
+				end
+			end
+		end
 		leftClick = false
-		selection.pos = snapToGridV2(mouseInput.pos)
-		selection.w = 16
-		selection.h = 16
 	end
 	
 	if mouseInput.b == 0x2 then -- right click
-		local tile = mget(mouseInput.pos.x \ 16, mouseInput.pos.y \ 16)
+		local tile = mget(mouseInput.pos.x \ tileSize, mouseInput.pos.y \ tileSize)
 		if fget(tile, flags.passable) then
 			rallypoint = snapToGridV2(mouseInput.pos)
 		end
 		rightClick = true
 	else
 		if rightClick then
-			-- right click was just released, path all units
-			for u in all(units) do
-				u.path = pathToDestination(u.pos, pixelToMap(rallypoint))
-				u.pushCount = u.initialPushCount -- after too many pushes they give up pushing
+			-- right click was just released, path all selected units
+			for u in all(selectedUnits) do
+				setPath(u, pathToDestination(u.pos, pixelToMap(rallypoint)), true)				
 			end
 		end
 		rightClick = false
@@ -71,7 +83,7 @@ function _draw()
 	spr(2, rallypoint.x, rallypoint.y)
 	drawUnits()
 	-- selection box
-	if (leftClick) rect(selection.pos.x, selection.pos.y, selection.pos.x + selection.w, selection.pos.y + selection.h, 22)
+	if (leftClick) rrect(selection.pos.x * tileSize, selection.pos.y * tileSize, selection.w * tileSize, selection.h * tileSize, 0, 22)
 	-- mouse
 	spr(1, mouseInput.pos.x, mouseInput.pos.y)
 
