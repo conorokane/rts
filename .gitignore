@@ -1,0 +1,6 @@
+### Windows
+# Windows thumbnail cache files
+Thumbs.db
+
+# Windows shortcuts
+*.lnk
